@@ -1,5 +1,11 @@
 # 🔎 RAG Search
 
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B)
+![License](https://img.shields.io/badge/license-personal-lightgrey)
+
+> Repo : [github.com/myriamBenAbd0607/rag-search-engine](https://github.com/myriamBenAbd0607/rag-search-engine)
+
 Un moteur de recherche qui combine **recherche web**, **retrieval sémantique** et **synthèse par IA** pour répondre à une question en se basant sur des sources récentes du web, plutôt que sur la seule mémoire d'un LLM.
 
 ## Comment ça marche
@@ -25,8 +31,8 @@ Deux points d'entrée sont disponibles :
 ## Installation
 
 ```bash
-git clone <url-du-repo>
-cd <nom-du-dossier>
+git clone https://github.com/myriamBenAbd0607/rag-search-engine.git
+cd rag-search-engine
 python -m venv venv
 source venv/bin/activate  # ou venv\Scripts\activate sous Windows
 pip install -r requirements.txt
@@ -52,8 +58,10 @@ Puis tape ta question quand elle est demandée.
 ### Interface web (Streamlit)
 
 ```bash
-streamlit run app.py
+streamlit run app.py --server.fileWatcherType none
 ```
+
+> 💡 L'option `--server.fileWatcherType none` évite des erreurs liées au file-watcher de Streamlit qui tente d'inspecter tous les sous-modules de la librairie `transformers` (dont certains dépendent de `torchvision`, non installé et non nécessaire ici). Sans cette option, la page peut rester blanche au premier lancement sur Windows.
 
 L'interface permet de choisir le nombre de sources web à consulter (3, 5 ou 8) et le nombre de passages retenus pour la synthèse (4, 8 ou 12), et conserve un historique des recherches consultable dans la barre latérale.
 
@@ -81,6 +89,23 @@ L'interface permet de choisir le nombre de sources web à consulter (3, 5 ou 8) 
 - Ajouter un mode streaming pour la génération de la réponse.
 - Rendre les citations `(Source N)` cliquables vers l'URL réelle.
 - Ajouter un fallback de recherche web gratuit (sans dépendre uniquement de SerpAPI).
+
+## Dépannage
+
+**Page Streamlit blanche au premier lancement (Windows)**
+Lance l'app avec le file-watcher désactivé :
+```bash
+streamlit run app.py --server.fileWatcherType none
+```
+
+**`ModuleNotFoundError: No module named 'torchvision'` dans les logs**
+Ce message n'est pas bloquant : Streamlit tente d'inspecter des sous-modules de `transformers` liés au traitement d'images, non utilisés par ce projet (on utilise seulement `sentence-transformers` pour du texte). Ignorable, ou évitable avec l'option ci-dessus.
+
+**Premier lancement lent**
+Le modèle d'embeddings `all-MiniLM-L6-v2` (~90 Mo) est téléchargé une seule fois au premier lancement (via Hugging Face). Les lancements suivants seront beaucoup plus rapides, le modèle étant mis en cache localement.
+
+**`ValueError: SERPAPI_KEY manquant` ou `GROQ_API_KEY manquant`**
+Vérifie que ton fichier `.env` existe bien à la racine du projet et contient les deux clés (voir section [Installation](#installation)).
 
 ## Licence
 
